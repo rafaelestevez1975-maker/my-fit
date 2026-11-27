@@ -127,11 +127,6 @@
 const SB_URL='https://hbtzfjeuihcrfnfsjael.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhidHpmamV1aWhjcmZuZnNqYWVsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1NDkwODksImV4cCI6MjExMTEyNTA4OX0.D8GMTEfpERF8HkQ2LkM2a4gzB4LFxQvaztnq3bOpa9M';
 const sb=window.supabase.createClient(SB_URL,SB_ANON,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-window.MF_BUILD='v2-userid';
-function mfFatal(m){try{var d=document.getElementById('mffatal');if(!d){d=document.createElement('div');d.id='mffatal';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:999999;background:#ff3b50;color:#fff;font:11px/1.45 ui-monospace,monospace;padding:10px 12px;white-space:pre-wrap;max-height:60vh;overflow:auto';(document.body||document.documentElement).appendChild(d);}d.textContent='⚠ ERRO: '+m;}catch(_){}}
-window.addEventListener('error',function(e){mfFatal((e.error&&e.error.stack)||e.message||'erro');});
-window.addEventListener('unhandledrejection',function(e){mfFatal('Promise: '+((e.reason&&(e.reason.stack||e.reason.message))||e.reason));});
-try{var _b=document.createElement('div');_b.textContent=window.MF_BUILD;_b.style.cssText='position:fixed;bottom:4px;right:6px;z-index:999999;font:10px ui-monospace,monospace;color:#39c2ff;opacity:.65;pointer-events:none';(document.body||document.documentElement).appendChild(_b);}catch(_){}
 let DB=null,ASSETS=null,ME=null,cloud=false;
 let profiles=[],profile=null,plan=null,logs=[],weights=[],measures=[],photos=[],draft=null,curPid=null;
 let view='loading',progSub='treino',notified=false,authMode='login',booting=false;
@@ -145,7 +140,7 @@ const FMAP={gymId:'gym_id',ownerId:'owner_id',codigo:'codigo'};
 function makeDB(){
   const tbl=n=>sb.from(TMAP[n]);
   const wrap=rows=>({docs:(rows||[]).map(r=>({id:r.id,data:()=>r.doc}))});
-  function setRow(name,id,pid,obj){const row={id:String(id),doc:obj};
+  async function setRow(name,id,pid,obj){const row={id:String(id),doc:obj};
     if(name==='gyms'){row.owner_id=ME;row.codigo=obj.codigo||null;return tbl(name).upsert(row,{onConflict:'id'});}
     row.user_id=ME;
     if(name==='profiles'){row.gym_id=obj.gymId||null;return tbl(name).upsert(row,{onConflict:'id'});}
@@ -154,7 +149,7 @@ function makeDB(){
   function docRef(name,id,pid){return {
     async get(){const {data}=await tbl(name).select('*').eq('id',String(id)).maybeSingle();return {exists:!!data,data:()=>data?data.doc:null};},
     set(obj){return setRow(name,id,pid,obj);},
-    delete(){return tbl(name).delete().eq('id',String(id));}};}
+    async delete(){return tbl(name).delete().eq('id',String(id));}};}
   function colRef(name,pid){return {
     async get(){let q=tbl(name).select('*');if(pid)q=q.eq('profile_id',pid);const {data}=await q;let rows=data||[];if(name==='profiles'&&!pid)rows=rows.filter(r=>r.user_id===ME);return wrap(rows);},
     where(field,op,val){const col=FMAP[field]||field;return {async get(){const {data}=await tbl(name).select('*').eq(col,val);return wrap(data||[]);}};},
