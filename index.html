@@ -562,7 +562,7 @@ function renderGuided(){
   const e=draft.exercicios[gIdx],o=OBJ[profile.objetivo],total=draft.exercicios.length;
   const last=lastSessionSet(e.nome);
   let body='<div class="gill">'+iconSvg(e.nome,78)+'</div>'+
-    '<div style="text-align:center;margin-bottom:4px"><h2 style="font-size:20px">'+e.nome+'</h2><div class="mut2" style="font-size:12px">'+e.regiao+' · exercício '+(gIdx+1)+' de '+total+'</div></div>'+
+    '<div style="text-align:center;margin-bottom:4px"><h2 style="font-size:20px">'+e.nome+'</h2><div class="mut2" style="font-size:12px">'+e.regiao+' · exercício '+(gIdx+1)+' de '+total+(e.feito?' · <span style="color:var(--suc)">✓ feito</span>':(e.pulado?' · <span style="color:var(--mut)">pulado</span>':''))+'</div></div>'+
     '<div class="row" style="justify-content:center;margin:10px 0"><span class="vlink" onclick="openExInfo(\''+esc(e.nome)+'\')">ⓘ como fazer</span></div>'+
     '<div class="card flat" style="padding:11px"><div class="row sb"><span class="mut2" style="font-size:12px">Alvo</span><span style="font-size:12px"><b>'+o.series+'</b>×<b>'+o.reps+'</b> · desc. '+o.descanso+'</span></div>'+(last?'<div class="ref" style="margin-top:6px">Última vez: <b>'+last.set.carga+'kg × '+last.set.reps+'</b></div>':'')+'</div>';
   e.sets.forEach((s,j)=>{body+='<div class="setrow"><span class="setn">'+(j+1)+'ª</span><input inputmode="decimal" placeholder="kg" value="'+s.carga+'" onchange="setVal('+gIdx+','+j+',\'carga\',this.value)"><input inputmode="numeric" placeholder="reps" value="'+s.reps+'" onchange="setVal('+gIdx+','+j+',\'reps\',this.value)"><button class="xbtn" onclick="delSet('+gIdx+','+j+')">−</button></div>';});
@@ -572,9 +572,10 @@ function renderGuided(){
     '<div class="gbody">'+body+'</div>'+
     '<div class="gfoot">'+(first?'':'<button class="btn ghost" style="flex:0 0 auto;width:auto;padding:13px 16px" onclick="gIdx--;renderGuided()">‹</button>')+
     '<button class="btn ghost" onclick="skipGuided()">Pular</button>'+
-    (lastEx?'<button class="btn suc" onclick="concluirTreino()">Concluir ✓</button>':'<button class="btn" onclick="gIdx++;renderGuided()">Próximo ›</button>')+'</div>';
+    (lastEx?'<button class="btn suc" onclick="concluirTreino()">Concluir ✓</button>':'<button class="btn suc" onclick="doneGuided()">Feito ✓ ›</button>')+'</div>';
 }
-function skipGuided(){draft.exercicios[gIdx].pulado=true;saveDraft();if(gIdx<draft.exercicios.length-1)gIdx++;renderGuided();}
+function skipGuided(){draft.exercicios[gIdx].pulado=true;draft.exercicios[gIdx].feito=false;saveDraft();if(gIdx<draft.exercicios.length-1)gIdx++;renderGuided();}
+function doneGuided(){draft.exercicios[gIdx].feito=true;draft.exercicios[gIdx].pulado=false;saveDraft();if(gIdx<draft.exercicios.length-1)gIdx++;renderGuided();}
 
 /* ===================== PLANO ===================== */
 function vPlano(){
